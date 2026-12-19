@@ -53,12 +53,19 @@ def planner_page():
         st.write(f"Room fee: ${result['room_fee']:.2f}")
     with right:
         st.metric("Total estimate", f"${result['total']:.2f}")
-        st.metric("Remaining budget", f"${remaining:.2f}")
+        # Display negative balances with the minus sign before the dollar sign.
+        balance_display = f"-${abs(remaining):.2f}" if remaining < 0 else f"${remaining:.2f}"
+        st.metric("Remaining budget", balance_display)
     # Equality means exactly enough budget, so it belongs in the nonnegative case.
     if remaining >= 0:
         st.success("Within budget")
+        if remaining == 0:
+            st.caption("Your budget exactly covers the estimate.")
+        else:
+            st.caption(f"You have ${remaining:.2f} left in your budget.")
     else:
         st.warning("Over budget")
+        st.caption(f"You need ${abs(remaining):.2f} more to cover this estimate.")
     components = {"Component": ["Refreshments after discount", "Room"],
                   "Cost ($)": [round(result["subtotal"] - result["discount"], 2), result["room_fee"]]}
     st.subheader("Cost components")
